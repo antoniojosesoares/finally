@@ -1,62 +1,67 @@
 # FinAlly — AI Trading Workstation
 
-A visually stunning AI-powered trading workstation that streams live market data, simulates portfolio trading, and integrates an LLM chat assistant that can analyze positions and execute trades via natural language.
-
-Built entirely by coding agents as a capstone project for an agentic AI coding course.
+An AI-powered trading workstation with live market data, simulated portfolio management, and an LLM chat assistant that can analyze positions and execute trades.
 
 ## Features
 
-- **Live price streaming** via SSE with green/red flash animations
-- **Simulated portfolio** — $10k virtual cash, market orders, instant fills
-- **Portfolio visualizations** — heatmap (treemap), P&L chart, positions table
-- **AI chat assistant** — analyzes holdings, suggests and auto-executes trades
-- **Watchlist management** — track tickers manually or via AI
-- **Dark terminal aesthetic** — Bloomberg-inspired, data-dense layout
-
-## Architecture
-
-Single Docker container serving everything on port 8000:
-
-- **Frontend**: Next.js (static export) with TypeScript and Tailwind CSS
-- **Backend**: FastAPI (Python/uv) with SSE streaming
-- **Database**: SQLite with lazy initialization
-- **AI**: LiteLLM → OpenRouter (Cerebras inference) with structured outputs
-- **Market data**: Built-in GBM simulator (default) or Massive API (optional)
+- Live-streaming prices with flash animations (green/red uptick/downtick)
+- Watchlist with sparkline mini-charts
+- Buy/sell market orders against a $10,000 virtual portfolio
+- Portfolio heatmap (treemap) and P&L chart
+- AI chat assistant (FinAlly) that analyzes positions and executes trades via natural language
 
 ## Quick Start
 
 ```bash
-# Clone and configure
 cp .env.example .env
-# Add your OPENROUTER_API_KEY to .env
-
-# Run with Docker
-docker build -t finally .
-docker run -v finally-data:/app/db -p 8000:8000 --env-file .env finally
-
-# Open http://localhost:8000
+# Edit .env and add your OPENROUTER_API_KEY
+./scripts/start_mac.sh
 ```
+
+Open [http://localhost:8000](http://localhost:8000).
 
 ## Environment Variables
 
 | Variable | Required | Description |
-|---|---|---|
-| `OPENROUTER_API_KEY` | Yes | OpenRouter API key for AI chat |
-| `MASSIVE_API_KEY` | No | Massive (Polygon.io) key for real market data; omit to use simulator |
+|----------|----------|-------------|
+| `OPENROUTER_API_KEY` | Yes | OpenRouter API key for LLM chat |
+| `MASSIVE_API_KEY` | No | Polygon.io key for real market data (uses simulator if unset) |
 | `LLM_MOCK` | No | Set `true` for deterministic mock LLM responses (testing) |
 
-## Project Structure
+## Architecture
 
+Single Docker container on port 8000:
+
+- **Frontend**: Next.js static export (TypeScript, Tailwind, Lightweight Charts)
+- **Backend**: FastAPI + Python (uv), SSE for real-time prices
+- **Database**: SQLite at `db/finally.db` (volume-mounted, persists across restarts)
+- **AI**: LiteLLM → OpenRouter → Cerebras inference
+
+## Development
+
+```bash
+# Backend
+cd backend && uv run uvicorn app.main:app --reload
+
+# Frontend
+cd frontend && npm run dev
 ```
-finally/
-├── frontend/    # Next.js static export
-├── backend/     # FastAPI uv project
-├── planning/    # Project documentation and agent contracts
-├── test/        # Playwright E2E tests
-├── db/          # SQLite volume mount (runtime)
-└── scripts/     # Start/stop helpers
+
+## Testing
+
+```bash
+# Backend unit tests
+cd backend && uv run pytest
+
+# E2E tests (requires Docker)
+cd test && docker compose -f docker-compose.test.yml up
 ```
 
-## License
+## Scripts
 
-See [LICENSE](LICENSE).
+| Script | Description |
+|--------|-------------|
+| `scripts/start_mac.sh` | Build and run Docker container (macOS/Linux) |
+| `scripts/stop_mac.sh` | Stop and remove container |
+| `scripts/start_windows.ps1` | Windows PowerShell equivalent |
+| `scripts/stop_windows.ps1` | Windows PowerShell stop |
